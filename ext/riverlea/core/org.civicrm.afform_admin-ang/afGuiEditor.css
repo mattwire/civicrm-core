@@ -739,3 +739,9 @@ af-gui-container civi-rich-text-input .rich-text-preview:hover {
 .crm-container ul.crm-checkbox-list.checkbox-plain li {
   background-color: inherit;
 }
+#afGuiEditor .af-gui-embedded-form-body {
+  border: 1px dotted gray;
+  color: gray;
+  padding: 2em;
+  text-align: center;
+}
