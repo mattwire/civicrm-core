@@ -212,3 +212,17 @@ af-tabset .crm-tab-panel {
     grid-template-columns: 100%;
   }
 }
+#afGuiEditor .af-gui-tab-divider-mark {
+  display: inline-block;
+  width: 3rem;
+  border-top: 2px solid;
+  vertical-align: middle;
+  opacity: 0.6;
+}
+#afGuiEditor .af-gui-tab-item-heading > a,
+#afGuiEditor .af-gui-tab-item-divider > a {
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}

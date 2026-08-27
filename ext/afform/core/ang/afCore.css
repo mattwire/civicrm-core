@@ -236,3 +236,19 @@ label:has(.crm-count-loading) {
     grid-template-columns: 100%;
   }
 }
+/* Non-tab nav items: dividers and section headings group a long nav. Both take their
+   weight from the theme's own tab border and text colour rather than naming a colour,
+   so they sit with whatever the surrounding `.nav-tabs` rules produce. */
+.crm-tab-list > .af-tab-item-divider {
+  border-top: var(--crm-tab-border, 1px solid);
+  margin: 0.5rem 0;
+  opacity: 0.5;
+}
+.crm-tab-list > .af-tab-item-heading > .af-tab-heading {
+  display: block;
+  padding: 0.5rem 15px 0.25rem;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
