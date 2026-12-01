@@ -650,6 +650,10 @@
         const parts = token.slice(1, -1).split('.');
         const entity = parts[0];
         const index = parts[1];
+        // Extra fields have a single, unindexed record: [extra.0.name]
+        if (entity === 'extra') {
+          return data.extra.fields[parts.slice(2).join('.')] ?? '';
+        }
         if (!data || !data[entity] || !data[entity][index]) {
           return '';
         }

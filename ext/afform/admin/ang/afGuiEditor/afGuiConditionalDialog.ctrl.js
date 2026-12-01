@@ -106,6 +106,35 @@
           children: fieldOptions.concat(joinFieldOptions),
         });
       });
+
+      const extraFieldOptions = getExtraFields(this.editor.layout['#children'])
+        .filter((field) => field !== this.node)
+        .map((field) => {
+          const key = `[extra.0.${field.defn.name}]`;
+          const inputType = this.editor.meta.inputTypes.find((type) => type.name === field.defn.input_type);
+          this.fieldDefns[key] = Object.assign({}, inputType && inputType.extra_defn, field.defn);
+          return {id: key, text: field.defn.label || field.defn.name};
+        });
+      if (extraFieldOptions.length) {
+        this.fieldSelector.push({
+          text: ts('Extra Fields'),
+          children: extraFieldOptions,
+        });
+      }
+    };
+
+    // Extra fields in a repeating fieldset store a value per repeat, which a condition can't address
+    const getExtraFields = (nodes) => {
+      const fields = [];
+      (nodes || []).forEach((node) => {
+        if (node['#tag'] === 'af-field' && !node.name && node.defn && node.defn.name) {
+          fields.push(node);
+        }
+        else if (node['#children'] && !('af-repeat' in node)) {
+          fields.push(...getExtraFields(node['#children']));
+        }
+      });
+      return fields;
     };
 
   });

@@ -189,6 +189,10 @@ class FormDataModel {
         }
         $this->parseFields($node['#children'] ?? [], $node['af-fieldset'], $join, $searchDisplay, $nodeAfIfConditions);
       }
+      elseif (!$entity && !$searchDisplay && $node['#tag'] === 'af-field' && !isset($node['name']) && isset($node['defn']['name'])) {
+        // Extra field placed outside any fieldset
+        $this->entities['extra']['fields'][$node['defn']['name']] = AHQ::getProps($node);
+      }
       elseif ($searchDisplay && $node['#tag'] === 'af-field') {
         $this->searchDisplays[$searchDisplay]['fields'][$node['name']] = AHQ::getProps($node);
       }
@@ -468,7 +472,11 @@ class FormDataModel {
       return array_map(fn ($item) => self::replaceAngularTerms($item), $expression);
     }
     if (is_string($expression)) {
-      if (\str_contains($expression, '[joins]') || \str_contains($expression, '[fields]')) {
+      // Extra fields have a single record, so extra[fields][name] => [extra.0.name]
+      if (\str_starts_with($expression, 'extra[fields][')) {
+        $expression = '[extra.0.' . \substr($expression, 14, -1) . ']';
+      }
+      elseif (\str_contains($expression, '[joins]') || \str_contains($expression, '[fields]')) {
         $expression = \str_replace(']', '', $expression);
         $expression = \str_replace('[', '.', $expression);
         $expression = \str_replace('.fields.', '.', $expression);

@@ -46,7 +46,11 @@
       return expression.map((item) => replaceAngularTerms(item));
     }
     if (typeof expression === 'string') {
-      if (expression.includes('[fields]') || expression.includes('[joins]')) {
+      // Extra fields have a single record, so extra[fields][name] => [extra.0.name]
+      if (expression.startsWith('extra[fields][')) {
+        expression = `[extra.0.${expression.slice(14, -1)}]`;
+      }
+      else if (expression.includes('[fields]') || expression.includes('[joins]')) {
         expression = expression
           .replaceAll('[', '.')
           .replaceAll(']', '')
