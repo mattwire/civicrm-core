@@ -75,8 +75,8 @@
 
       this.activeRule = $scope.model.rule in this.applicableRules ? $scope.model.rule : Object.keys(this.applicableRules)[0];
 
-      this.editor.getEntities().forEach((entity) => {
-        const entityFields = this.editor.getEntityFields(entity.name);
+      this.editor.getConditionSources().forEach((entity) => {
+        const entityFields = this.editor.getConditionFields(entity.name);
 
         const fieldOptions = entityFields.fields
           // Conditional in case field is missing (why would it be missing?)

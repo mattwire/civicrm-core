@@ -455,24 +455,7 @@
           const joinType = ctrl.entityName.split('-join-');
           entityType = joinType[1] || (ctrl.editor && ctrl.editor.getEntity(joinType[0]).type);
         } else {
-          const searchDisplay = ctrl.getSearchDisplay(),
-            fieldName = fieldKey.substr(fieldKey.indexOf('.') + 1),
-            prefix = fieldKey.includes('.') ? fieldKey.split('.')[0] : null;
-          if (prefix) {
-            (searchDisplay['saved_search_id.api_params'].join || []).forEach((join) => {
-              const joinInfo = join[0].split(' AS ');
-              if (prefix === joinInfo[1]) {
-                entityType = joinInfo[0];
-                // If entity doesn't contain field, it belongs to the bridge join
-                if (!(fieldName in afGui.getEntity(entityType).fields)) {
-                  entityType = join[2];
-                }
-              }
-            });
-          }
-          if (!entityType) {
-            entityType = searchDisplay['saved_search_id.api_entity'];
-          }
+          entityType = afGui.getSearchFieldEntityType(ctrl.getSearchDisplay(), fieldKey);
         }
 
         return entityType;

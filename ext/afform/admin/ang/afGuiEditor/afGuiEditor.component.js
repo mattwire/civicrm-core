@@ -670,6 +670,33 @@
         return entityFields;
       };
 
+      // Sources of fields for Conditional Rules: the form's entities, or a search form's displays.
+      // A display's name is the token prefix its fieldset resolves - see afFieldset.getTokenValue().
+      this.getConditionSources = () => {
+        if (this.getFormType() !== 'search') {
+          return this.getEntities();
+        }
+        return Object.values(editor.searchDisplays || {})
+          .filter((display) => display.settings)
+          .map((display) => ({
+            name: display.element['display-name'] || display.element['search-name'],
+            label: display.settings['saved_search_id.label'] + ': ' + display.settings.label,
+          }));
+      };
+
+      this.getConditionFields = (sourceName) => {
+        if (this.getFormType() !== 'search') {
+          return this.getEntityFields(sourceName);
+        }
+        const display = Object.values(editor.searchDisplays || {}).find((display) =>
+          display.settings && (display.element['display-name'] || display.element['search-name']) === sourceName
+        );
+        const fields = display ? afGui.getFormElements(display.fieldset['#children'], {'#tag': 'af-field'})
+          .filter((field) => field.name)
+          .map((field) => fillFieldDefn(afGui.getSearchFieldEntityType(display.settings, field.name), field)) : [];
+        return {fields: fields, joins: []};
+      };
+
       this.toggleNavigation = function() {
         if (editor.afform.navigation) {
           editor.afform.navigation = null;

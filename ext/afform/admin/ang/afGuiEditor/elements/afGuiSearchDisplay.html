@@ -11,6 +11,7 @@
             <i class="crm-i fa-external-link" role="img" aria-hidden="true"></i> {{:: ts('Edit Saved Search') }}
           </a>
         </li>
+        <li af-gui-conditional-menu="$ctrl.node" ng-if="$ctrl.editor.getConditionSources().length"></li>
       </ul>
     </div>
   </div>

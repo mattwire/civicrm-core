@@ -7,15 +7,18 @@
       priority: 601,
       terminal: true,
       restrict: 'A',
-      require: ['^^afForm'],
+      // Search-type forms have no <af-form>: their search fieldset evaluates the condition
+      require: ['?^^afForm', '?^^afFieldset'],
       $$tlb: true,
       link: function($scope, $element, $attr, ctrl, $transclude) {
         let block, childScope, previousElements;
 
         const expression = CRM.afform.parseExpression($attr.afIf);
 
+        const evaluator = ctrl[1] || ctrl[0];
+
         $scope.$watch(
-          () => ctrl[0].evaluateExpression(expression),
+          () => evaluator ? evaluator.evaluateExpression(expression) : true,
           (value) => value ? addElement() : removeElement()
         );
 

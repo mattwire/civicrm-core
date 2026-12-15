@@ -146,7 +146,7 @@
         if (afRequiredAttr) {
           const expression = CRM.afform.parseExpression(afRequiredAttr);
           $scope.$watch(
-            () => this.afForm.evaluateExpression(expression),
+            () => (this.afFieldset || this.afForm).evaluateExpression(expression),
             (value) => ctrl.defn.required = value
           );
         }
@@ -156,7 +156,7 @@
         if (afDisabledAttr) {
           const expression = CRM.afform.parseExpression(afDisabledAttr);
           $scope.$watch(
-            () => this.afForm.evaluateExpression(expression),
+            () => (this.afFieldset || this.afForm).evaluateExpression(expression),
             (value) => ctrl.defn.disabled = value
           );
         }
@@ -558,7 +558,7 @@
         return fieldOptions.filter((opt) => {
           if (!opt.if || !opt.if.length) return true;
           try {
-            return this.afForm.evaluateExpression(opt.if);
+            return (this.afFieldset || this.afForm).evaluateExpression(opt.if);
           } catch (e) {
             // Permissive: misconfigured rule => visible. Server-side checks
             // are still authoritative.

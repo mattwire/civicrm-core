@@ -231,6 +231,26 @@
           return CRM.afGuiEditor.searchDisplays[searchName + (displayName ? '.' + displayName : '')];
         },
 
+        // Returns the entity type of a search display's field, e.g. a filter on a joined entity
+        getSearchFieldEntityType: (searchDisplay, fieldKey) => {
+          const fieldName = fieldKey.substr(fieldKey.indexOf('.') + 1),
+            prefix = fieldKey.includes('.') ? fieldKey.split('.')[0] : null;
+          let entityType;
+          if (prefix) {
+            (searchDisplay['saved_search_id.api_params'].join || []).forEach((join) => {
+              const joinInfo = join[0].split(' AS ');
+              if (prefix === joinInfo[1]) {
+                entityType = joinInfo[0];
+                // If entity doesn't contain field, it belongs to the bridge join
+                if (!(fieldName in getEntity(entityType).fields)) {
+                  entityType = join[2];
+                }
+              }
+            });
+          }
+          return entityType || searchDisplay['saved_search_id.api_entity'];
+        },
+
         getAllSearchDisplays: function() {
           const links = [];
           const searchNames = [];

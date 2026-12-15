@@ -9,10 +9,23 @@
         fieldData: '<',
         storeValues: '<'
       },
-      link: function($scope, $el, $attr, ctrls) {
-        const self = ctrls[0];
-        self.afFormCtrl = ctrls[1];
-        self.afRepeatCtrl = ctrls[2];
+      // Read the embedded search display from the static template: an af-if on the display
+      // itself would otherwise remove it from the DOM before getName() could find it.
+      compile: function(tElement) {
+        const display = tElement.find('[search-name]').first();
+        const searchName = display.attr('search-name');
+        const displayName = display.attr('display-name');
+        return {
+          pre: function($scope, $el, $attr, ctrls) {
+            ctrls[0].searchName = searchName;
+            ctrls[0].displayName = displayName;
+          },
+          post: function($scope, $el, $attr, ctrls) {
+            const self = ctrls[0];
+            self.afFormCtrl = ctrls[1];
+            self.afRepeatCtrl = ctrls[2];
+          },
+        };
       },
       controller: function($scope, $element, $timeout, $q, crmApi4, afDuplicateContacts) {
         const ctrl = this;
@@ -32,12 +45,23 @@
             return this.modelName;
           }
           // If there is no Afform entity, get the name of embedded search display
-          const display = $element.find('[search-name]');
-          if (display.length) {
-            const displayName = display.attr('display-name');
-            return display.attr('search-name') + (displayName ? '.' + displayName : '');
+          if (this.searchName) {
+            return this.searchName + (this.displayName ? '.' + this.displayName : '');
           }
         };
+
+        // Conditions on a search fieldset refer to its filters as `[DisplayName.0.field_name]`
+        // (the search name for a default display); anything else is resolved by the form.
+        this.getTokenValue = (token) => {
+          if (!isEntityFieldset() && this.searchName) {
+            const parts = token.slice(1, -1).split('.');
+            if (parts[0] === (this.displayName || this.searchName) && parts[1] === '0') {
+              return this.getData()[0]?.fields?.[parts.slice(2).join('.')] ?? '';
+            }
+          }
+          return this.afFormCtrl ? this.afFormCtrl.getTokenValue(token) : '';
+        };
+        this.evaluateExpression = (expression) => CRM.afform.evaluateExpression(expression, this.getTokenValue);
         this.getEntity = () => isEntityFieldset() ? this.afFormCtrl.getEntity(this.modelName) : null;
         this.getEntityType = () => this.getEntity()?.type ?? null;
         this.getFieldData = function() {

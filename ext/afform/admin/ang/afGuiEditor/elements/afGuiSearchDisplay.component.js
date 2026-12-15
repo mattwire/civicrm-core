@@ -7,6 +7,9 @@
     bindings: {
       node: '='
     },
+    require: {
+      editor: '^^afGuiEditor'
+    },
     controller: function($scope, afGui) {
       const ts = $scope.ts = CRM.ts('org.civicrm.afform_admin'),
         ctrl = this;
